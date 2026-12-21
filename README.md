@@ -9,6 +9,7 @@
 | `prepare.py` | RDD2020 공식 학습 자료를 받아 체코·일본 사진을 고르고 Train / Valid / Test로 나눈다(시드 42) |
 | `features.py` | 사진에서 밝기·윤곽 특징(192개)과 후속 실험용 특징(836개)을 계산한다 |
 | `main.py` | 기준선 2개와 모델 4개를 Valid로 비교하고, 과적합·임계값·순열 중요도를 출력한다 |
+| `analysis.py` | ai_log 12월 4일 재검토 수치와 후속 SVM 가중치 교차검증을 Train·Valid만으로 다시 계산한다 |
 | `scoreboard.csv` | Valid 931장 순위표(`main.py`가 다시 만든다) |
 | `ai_log.md` | AI 활용 기록 |
 | `CLAUDE.md` | 프로젝트 규칙 |
@@ -41,6 +42,12 @@ python3.11 -m venv .venv
 
 ```bash
 .venv/bin/python main.py --terminal --photo 사진.jpg --location "확인한 위치"
+```
+
+ai_log 12월 4일 행의 수치(같은 재현율의 정밀도, PR-AUC, 부트스트랩 구간, 교차검증 임계값을 쓴 재현율 0.492, 깊이별 PR-AUC)와 SVM 가중치 교차검증은 다음 명령으로 다시 계산한다. 교차검증 결과는 5:5(F2 0.512)가 7:3(0.504)보다 조금 높다.
+
+```bash
+.venv/bin/python analysis.py
 ```
 
 ## 결과와 Test
