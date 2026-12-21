@@ -1,29 +1,50 @@
 # 통학길 도로 파손 신고 도우미
 
-체코·일본의 도로 사진으로 포트홀과 균열을 분류하고 시민의 신고 초안 작성을 돕는 프로젝트다. 제출용 보고서는 학교 양식을 따른 [최종보고서](최종보고서.md)이고, [보고서.md](보고서.md)는 차시별 작업 초안이다.
+체코·일본의 도로 사진(RDD2020)으로 포트홀과 균열을 분류하고, 시민이 신고 초안을 준비하도록 돕는 프로젝트다. 포트홀을 양성으로 두고 재현율을 1순위 지표로 본다.
+
+## 파일
+
+| 파일 | 하는 일 |
+| --- | --- |
+| `prepare.py` | RDD2020 공식 학습 자료를 받아 체코·일본 사진을 고르고 Train / Valid / Test로 나눈다(시드 42) |
+| `features.py` | 사진에서 밝기·윤곽 특징(192개)과 후속 실험용 특징(836개)을 계산한다 |
+| `main.py` | 기준선 2개와 모델 4개를 Valid로 비교하고, 과적합·임계값·순열 중요도를 출력한다 |
+| `scoreboard.csv` | Valid 931장 순위표(`main.py`가 다시 만든다) |
+| `ai_log.md` | AI 활용 기록 |
+| `CLAUDE.md` | 프로젝트 규칙 |
 
 ## 실행
 
-저장된 1~4차시 결과를 바로 보려면 프로젝트 폴더에서 아래 명령을 실행한다. Train 목록 또는 Valid 결과 JSON이 바뀌면 그래프와 설명을 새 수치로 만들고 `results/versions/`에 보관한다. 보조 분석(`results/valid_analysis.json`)이 기대는 분할·결과 JSON·모델 파일·코드가 바뀌었으면 Train·Valid로 보조 분석을 먼저 다시 계산한다. 같은 결과는 기존 버전을 사용한다. 이전 버전은 화면 아래 목록에서 열 수 있다. 결과를 보는 동안 데이터 다운로드와 Test 평가는 실행되지 않고, 모델 학습은 보조 분석을 다시 계산할 때만 Train·Valid로 실행된다.
-
-```bash
-.venv/bin/python run_project.py
-```
-
-1~4차시 실험을 다시 만들거나 새로 받은 프로젝트를 준비할 때는 `compare`를 사용한다. 이미 가상환경이 있으면 첫 두 명령을 생략할 수 있다.
+Python 3.11에서 실행한다.
 
 ```bash
 python3.11 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt
-.venv/bin/python run_project.py compare
-.venv/bin/python check_1_4.py
+.venv/bin/python main.py --terminal
 ```
 
-`compare`는 Valid 보조 분석(`experiments.py analyze`: 같은 재현율 비교, 부트스트랩, Train 교차검증 임계값, 깊이별 PR-AUC)까지 만든다. 자료가 없으면 [공식 RDD2020 학습 자료](https://doi.org/10.17632/5ty2wb6gvg.1)를 받는다. `check_1_4.py`는 저장된 결과를 검증하고 3·4차시에 보여줄 순위표와 해석을 출력한다. 학생 답을 입력하려면 `.venv/bin/python check_1_4.py --fill-student`를 실행한다.
+첫 실행은 [공식 RDD2020 학습 자료](https://doi.org/10.17632/5ty2wb6gvg.1)(약 1.47GB)를 `data/`에 내려받고 분할한다. 이미 받은 자료가 있으면 `ROAD_DATA=자료폴더` 환경 변수로 지정한다. `--terminal`은 그래프 없이 결과를 터미널에만 출력한다.
+
+후속 실험(836개 특징 SVM 5:5·7:3, 국가별 결과)까지 보려면 `--extended`를 붙인다.
 
 ```bash
-.venv/bin/python visualize_sessions.py
-.venv/bin/python visualize_results.py
+.venv/bin/python main.py --terminal --extended
 ```
 
-두 시각화 코드는 `figures/`에 그림을 저장한다. 최종 Test는 별도 승인 단계다. 원본 데이터와 가상환경, 생성 모델은 Git에서 제외한다.
+그래프는 `--terminal` 없이 실행하면 Matplotlib 창으로 보이고, `--save 그림.png`로 저장할 수 있다.
+
+```bash
+.venv/bin/python main.py --save results.png
+```
+
+직접 찍은 사진은 `--photo`로 분류 후보를 확인하고, 위치를 직접 확인한 뒤 `--location`을 주면 신고 초안 문구를 출력한다.
+
+```bash
+.venv/bin/python main.py --terminal --photo 사진.jpg --location "확인한 위치"
+```
+
+## 결과와 Test
+
+`main.py`를 실행하면 보고서의 Valid 숫자(순위표, 깊이별 F2, 임계값 13/120, 후속 SVM)가 그대로 나온다. 최종 Test는 랜덤 포레스트(임계값 13/120)로 한 번만 평가했고, 그 혼동행렬(균열 736 정답·69 오탐, 포트홀 46 발견·32 누락)은 `main.py`의 `ARCHIVED_TEST`에 기록해 출력만 한다. 코드는 Test 사진을 다시 읽지 않는다.
+
+원본 데이터와 가상환경은 Git에 올리지 않는다.
