@@ -1,0 +1,4 @@
+matplotlib==3.9.4
+numpy==2.4.6
+Pillow==13.0.0
+scikit-learn==1.5.2
